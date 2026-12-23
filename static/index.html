@@ -1,0 +1,137 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AutoEvolve AI™ — Intelligence That Improves Itself</title>
+<style>
+:root{--bg:#050b24;--panel:#0b1533;--line:#22336b;--txt:#e8eeff;--mut:#9fb0dd;--acc:#22d3ee;--bad:#fb7185;--ok:#34d399}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui;background:radial-gradient(1200px 500px at 50% -10%,#16265e,var(--bg));color:var(--txt)}
+header{display:flex;gap:16px;align-items:center;padding:18px 24px;border-bottom:1px solid var(--line)}
+header img{height:72px}h1{margin:0;font-size:22px}h1 .ai{background:linear-gradient(90deg,#38bdf8,#e879f9);-webkit-background-clip:text;color:transparent}
+.tag{color:var(--acc);font-style:italic}main{max-width:1180px;margin:auto;padding:20px 24px 60px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.tile{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+.tile b{font-size:26px;display:block}.tile span{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+.grid{display:grid;grid-template-columns:1fr 1.2fr;gap:16px;margin-top:16px}@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}
+button{background:#12306e;color:var(--txt);border:1px solid #2b4c9e;border-radius:8px;padding:7px 12px;cursor:pointer;margin:3px}
+button:hover{background:#1a4195}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button.primary{background:linear-gradient(90deg,#0284c7,#c026d3);border:0}button.danger{border-color:var(--bad);color:var(--bad)}
+input,select,textarea{width:100%;background:#070f2b;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:8px;margin:4px 0 10px}
+label{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:7px;border-bottom:1px solid var(--line);text-align:left}
+tr.row{cursor:pointer}tr.row:hover{background:#122058}.pill{border:1px solid var(--acc);color:var(--acc);border-radius:99px;padding:1px 8px;font-size:11px;white-space:nowrap}
+pre{background:#070f2b;border:1px solid var(--line);border-radius:8px;padding:10px;overflow:auto;font-size:12px;max-height:300px}
+.stages{display:flex;flex-wrap:wrap;gap:6px}.stage{padding:6px 10px;border:1px solid var(--line);border-radius:8px;color:var(--mut);font-size:12px}
+.stage.on{background:#7f1d3a;color:#fff;border-color:#fb7185}.stage.done{color:var(--ok);border-color:var(--ok)}
+.err{color:var(--bad)}.ok{color:var(--ok)}code{color:var(--acc)}
+</style></head><body>
+<header><img src="/assets/AutoEvolve%20AI%20Cosmic%20Infinity%20Logo.png" alt="AutoEvolve AI logo">
+<div><h1>AutoEvolve <span class="ai">AI</span>™</h1><div class="tag">Intelligence That Improves Itself</div>
+<div style="color:var(--mut);font-size:12px">Autonomous Agent Self-Improvement — every defect → retrospective → validated process change → persisted learning · <a href="/" style="color:var(--acc)">← back to demo home</a></div></div></header>
+<main>
+<section class="tiles" id="tiles" aria-label="Dashboard metrics"></section>
+<div class="grid"><div>
+<div class="card"><h2>1 · Report a defect</h2>
+<label>Defect type <select id="dtype"><option>incorrect_output</option><option>failed_validation</option><option>regression</option><option>tool_error_impact</option><option>near_miss</option><option>ignored_event</option></select></label>
+<label>Component <input id="comp" value="verifier"></label>
+<label>Symptom <input id="sym" value="incomplete report; verifier missed required sections"></label>
+<label>Description <textarea id="desc">Verifier checked headings but did not validate required content coverage.</textarea></label>
+<label>Expected <input id="exp" value="all required sections present"></label>
+<label>Actual <input id="act" value="missing rollback + owners sections"></label>
+<button class="primary" id="submitDefect">Submit defect → start retrospective</button>
+<button id="seedBtn">Load Appendix A seed</button> <span id="intakeMsg" role="status"></span></div>
+
+<div class="card"><h2>Runtime ingestion (Phase 2)</h2>
+<label>Event JSON (agent / evaluator / CI)</label>
+<textarea id="rtJson" rows="4">{"event_id":"rt-demo-1","event_type":"failed_validation","source":"evaluator","defect":{"component":"verifier","symptom":"verifier missed required sections","description":"verifier did not validate coverage","expected":"all sections","actual":"missing sections"},"trace":{"trace_id":"trace-rt-1","steps":4}}</textarea>
+<button id="rtBtn">Ingest runtime event</button><button id="corpusBtn">Seed replay corpus</button> <span id="rtMsg" role="status"></span></div>
+
+<div class="card"><h2>Phase 3 · Portfolio insights &amp; adaptive queue</h2>
+<button id="insBtn">Refresh insights + priority queue</button><div id="insights">—</div></div>
+
+<div class="card"><h2>Integrations (agent reacts to Git / tools / runtime)</h2>
+<button id="intBtn">Refresh integration options</button><div id="integrations">—</div>
+<label>Git event JSON</label><textarea id="gitJson" rows="3">{"event":"workflow_run","delivery_id":"git-demo-1","workflow_run":{"id":42,"name":"tests","conclusion":"failure","status":"completed"}}</textarea>
+<button id="gitBtn">Send git event</button><span id="gitMsg"></span></div>
+
+<div class="card"><h2>Phase 4 · Federated learning (governed)</h2>
+<button id="fedBtn">Refresh quarantined imports</button>
+<button id="expBtn">Export shared learnings (other tenants)</button><span id="fedMsg"></span>
+<div id="federated">—</div>
+<div style="color:var(--mut);font-size:12px">Imports land quarantined (not retrievable) until a named human approves them. Sharing also requires a named approver above.</div></div>
+
+<div class="card"><h2>Learning repository</h2>
+<input id="lq" placeholder="Search signature / title / body…" aria-label="Search learnings">
+<div id="learnings">—</div></div>
+
+<div class="card"><h2>Governance</h2>
+<label>Approver name <input id="approver" placeholder="e.g. nyakkala"></label>
+<label><input type="checkbox" id="seca" style="width:auto"> Security approved (required for T3)</label><br>
+<button id="ksBtn">Toggle kill switch</button><button id="apBtn">Toggle auto-promote T0/T1</button><button id="rhBtn">Toggle require-human-all-tiers</button>
+<div id="govMsg" style="color:var(--mut)"></div></div>
+</div><div>
+<div class="card"><h2>Defects &amp; retrospectives</h2><div id="defects">Loading…</div></div>
+<div class="card" id="detailCard" hidden><h2 id="dTitle">Retrospective</h2>
+<div class="stages" id="stages"></div>
+<div id="actions" style="margin-top:10px"></div>
+<label>Revise proposal change (optional, for revise loop) <input id="reviseText" placeholder="Override proposal change text"></label>
+<div id="detailBody"></div></div>
+<img src="/assets/Self_Improvement_Lifecycle.png" alt="Autonomous Agent Self-Improvement Lifecycle, 8 stages" style="width:100%;border-radius:12px;border:1px solid var(--line)">
+<img src="/assets/Retrospective_Artifact_Map.png" alt="Retrospective inputs to auditable learning artifact" style="width:100%;border-radius:12px;border:1px solid var(--line);margin-top:12px">
+</div></div></main>
+<script>
+const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let cur=null;
+async function api(p,b){const r=await fetch(p,{method:b?'POST':'GET',headers:{'Content-Type':'application/json'},body:b?JSON.stringify(b):undefined});const j=await r.json();if(!r.ok)throw new Error(j.error||r.status);return j}
+async function refreshStats(){const s=await api('/api/stats');$('tiles').innerHTML=[
+ ['Retrospective coverage',s.retrospective_coverage_pct+'%'],['Eligible defects',s.eligible_defects],
+ ['Promoted improvements',s.promoted],['Pending approvals',s.pending_approvals],['Active learnings',s.learnings_active],
+ ['Failure clusters',s.clusters],['Active canaries',s.canaries_active],['Replay corpus cases',s.corpus_cases],['LLM RCA',s.llm_configured?'configured':'deterministic']
+].map(([l,v])=>`<div class="tile"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('')}
+async function refreshDefects(){const ds=await api('/api/defects');
+ $('defects').innerHTML=ds.length?`<table><tr><th>Defect</th><th>Signature</th><th>Stage</th></tr>${ds.map(d=>`<tr class="row" tabindex="0" onclick="openDetail('${d.retro_id||d.id}')"><td><code>${esc(d.id)}</code><br>${esc(d.symptom||'')}</td><td style="color:var(--mut)">${esc(d.signature)}</td><td>${d.retro_id?`<span class="pill">${esc(d.stage_name||('Stage '+(+d.stage+1)+'/8'))} · ${esc(d.status)}</span>`:'<span class="pill">not eligible</span>'}</td></tr>`).join('')}</table>`:'No defects yet.'}
+async function refreshLearnings(q=''){const ls=await api('/api/learnings?q='+encodeURIComponent(q));
+ $('learnings').innerHTML=ls.length?ls.map(l=>`<div style="border-bottom:1px solid var(--line);padding:6px 0"><b>${esc(l.title)}</b><br><span style="color:var(--mut)">${esc(l.body)}</span><br><code>${esc(l.signature)}</code></div>`).join(''):'No validated learnings yet.'}
+async function openDetail(id){cur=await api('/api/detail/'+id);const d=cur;$('detailCard').hidden=false;
+ $('dTitle').textContent=`${d.id} · ${d.stage_name} (${d.status})`;
+ $('stages').innerHTML=window.STAGES.map((s,i)=>`<span class="stage ${i===d.stage?'on':i<d.stage?'done':''}">${i+1}. ${esc(s)}</span>`).join('');
+ const A=[['capture','Capture evidence'],['analyze','Run root-cause analysis'],['propose','Propose improvement'],['sandbox','Sandbox test'],['promote','Promote (gated)']];
+ $('actions').innerHTML=A.map(([a,l])=>`<button data-a="${a}">${l}</button>`).join('')
+  +`<button data-a="decide" data-d="revise">Request revision</button><button class="danger" data-a="decide" data-d="reject">Reject</button><button class="danger" data-a="rollback">Rollback &amp; reopen</button><br>
+<label style="display:inline">Canary % <input id="canaryPct" type="number" value="100" min="1" max="100" style="width:70px;display:inline"></label>
+<button data-a="canary" data-m="good">Evaluate canary (healthy)</button><button data-a="canary" data-m="bad">Evaluate canary (regressed)</button> <span id="actMsg"></span>`;
+ $('actions').querySelectorAll('button').forEach(b=>b.onclick=()=>act(b));
+ const sec=(t,v)=>v?`<h3>${t}</h3><pre>${esc(JSON.stringify(v,null,2))}</pre>`:'';
+ $('detailBody').innerHTML=sec('Defect',d.defect)+sec('Evidence manifest',d.evidence)+sec('Root cause analysis',d.rca)+sec('Retrospective report',d.report)+sec('Improvement proposal',d.proposal)+sec('Sandbox results',d.sandbox)+sec('Decision',d.decision);
+ $('dTitle').scrollIntoView({behavior:'smooth'})}
+window.STAGES=['Defect Detected','Evidence Captured','Root Cause Analyzed','Retrospective Completed','Improvement Proposed','Sandbox Validated','Change Promoted','Learning Persisted'];
+async function act(b){const a=b.dataset.a;try{$('actMsg').textContent='…';
+ const body={approver:$('approver').value||null,security_approved:$('seca').checked,decision:b.dataset.d||null,change:$('reviseText').value||null,
+  canary_pct:+($('canaryPct')?.value||100), samples:b.dataset.m==='bad'?100:100, defect_rate:b.dataset.m==='bad'?0.4:0.01, baseline_rate:0.05};
+ await api(`/api/retrospectives/${cur.id}/${a}`,body);$('actMsg').innerHTML='<span class="ok">done</span>';
+ await openDetail(cur.id);refreshStats();refreshDefects();refreshLearnings($('lq').value)}
+ catch(e){$('actMsg').innerHTML=`<span class="err">${esc(e.message)}</span>`}}
+$('submitDefect').onclick=async()=>{try{const r=await api('/api/defects',{defect_type:$('dtype').value,component:$('comp').value,symptom:$('sym').value,description:$('desc').value,expected:$('exp').value,actual:$('act').value,trace:{trace_id:'ui-'+Date.now()},case:{required_sections:['summary','risks','rollback','owners'],present_sections:['summary','risks'],coverage_matrix_mapped:true}});
+ $('intakeMsg').innerHTML=r.recurrence_of?`<span class="err">⚠ recurrence of ${esc(r.recurrence_of)}</span>`:`<span class="ok">${esc(r.retrospective_id||'recorded (not eligible)')}</span>`;
+ refreshStats();refreshDefects();if(r.retrospective_id)openDetail(r.retrospective_id)}catch(e){$('intakeMsg').innerHTML=`<span class="err">${esc(e.message)}</span>`}};
+$('seedBtn').onclick=async()=>{const r=await api('/api/seed',{});refreshStats();refreshDefects();if(r.defect_id)openDetail(r.retrospective_id||r.defect_id)};
+$('rtBtn').onclick=async()=>{try{const r=await api('/api/runtime/events',JSON.parse($('rtJson').value));$('rtMsg').innerHTML=`<span class="ok">${esc(r.retrospective_id||r.defect_id)}</span>`;refreshStats();refreshDefects();if(r.retrospective_id)openDetail(r.retrospective_id)}catch(e){$('rtMsg').innerHTML=`<span class="err">${esc(e.message)}</span>`}};
+$('corpusBtn').onclick=async()=>{const r=await api('/api/corpus/seed',{});$('rtMsg').textContent=`corpus: ${r.total} cases`;refreshStats()};
+$('lq').oninput=()=>refreshLearnings($('lq').value);
+async function refreshInsights(){const i=await api('/api/insights');const q=await api('/api/queue');
+ $('insights').innerHTML=`<h3>By subsystem</h3><pre>${esc(JSON.stringify(i.by_subsystem,null,2))}</pre>
+ <h3>Top patterns</h3>${i.top_patterns.map(p=>`${esc(p.cluster)} — ${p.defects}`).join('<br>')||'—'}
+ <h3>Adaptive queue (highest priority first)</h3>${q.slice(0,5).map(x=>`<div><span class="pill">${x.priority_score}</span> ${esc(x.retrospective_id)} · ${esc(x.severity)} · ${esc(x.stage_name)} <span style="color:var(--mut)">(sev ${x.factors.severity} × cluster ${x.factors.cluster_size}, age ${x.factors.age_days}d)</span></div>`).join('')||'empty'}
+ <h3>Portfolio recommendations</h3>${i.recommendations.map(r=>`<div><span class="pill">${esc(r.priority)}</span> ${esc(r.action)} — <span style="color:var(--mut)">${esc(r.reason)}</span></div>`).join('')||'none'}`}
+$('insBtn').onclick=refreshInsights;
+$('ksBtn').onclick=async()=>{const h=await api('/api/health');const v=await api('/api/settings',{kill_switch:h.kill_switch==='1'?'0':'1'});$('govMsg').textContent='kill_switch='+v.kill_switch+' auto_promote='+v.auto_promote};
+$('apBtn').onclick=async()=>{const h=await api('/api/health');const v=await api('/api/settings',{auto_promote:h.auto_promote==='1'?'0':'1'});$('govMsg').textContent='kill_switch='+v.kill_switch+' auto_promote='+v.auto_promote};
+async function refreshIntegrations(){const xs=await api('/api/integrations');
+ $('integrations').innerHTML=xs.map(x=>`<div><span class="pill">${x.enabled?'on':'off'}</span> <b>${esc(x.name)}</b> <code>${esc(x.endpoint)}</code><br><span style="color:var(--mut)">${esc(x.config)}</span></div>`).join('')}
+$('intBtn').onclick=refreshIntegrations;
+$('gitBtn').onclick=async()=>{try{const r=await api('/api/integrations/git',JSON.parse($('gitJson').value));$('gitMsg').textContent=JSON.stringify(r);refreshStats();refreshDefects()}catch(e){$('gitMsg').innerHTML=`<span class="err">${esc(e.message)}</span>`}};
+async function refreshFederated(){const qs=await api('/api/federated/quarantined');
+ $('federated').innerHTML=qs.length?qs.map(q=>`<div><b>${esc(q.title)}</b> <code>${esc(q.id)}</code><br><span style="color:var(--mut)">${esc(q.provenance)}</span> <button onclick="approveFed('${q.id}')">Approve (human)</button></div>`).join(''):'No quarantined imports.'}
+window.approveFed=async id=>{try{await api('/api/federated/approve',{learning_id:id,approver:$('approver').value||null});refreshFederated();refreshLearnings()}catch(e){$('fedMsg').innerHTML=`<span class="err">${esc(e.message)} — enter approver name in Governance</span>`}};
+$('fedBtn').onclick=refreshFederated;
+$('expBtn').onclick=async()=>{const r=await api('/api/federated/export?tenant=default');$('fedMsg').textContent=`${r.learnings.length} shared learning(s) from other tenants available for import`};
+$('rhBtn').onclick=async()=>{const h=await api('/api/health');const cur=await api('/api/settings',{require_human_all:h.require_human_all==='1'?'0':'1'});$('govMsg').textContent='require_human_all='+cur.require_human_all+' (human reviewer choice; default on)'};
+refreshStats();refreshDefects();refreshLearnings();refreshIntegrations();refreshFederated();
+</script></body></html>

@@ -1,0 +1,6 @@
+.env
+autoevolve.db*
+__pycache__
+*.docx
+test_app.py
+README.md

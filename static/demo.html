@@ -1,0 +1,283 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AutoEvolve AI — Watch an Agent Learn From Its Own Mistake</title>
+<style>
+:root{--bg:#050b24;--panel:#0b1533;--panel2:#0d1b42;--line:#22336b;--txt:#eef2ff;--mut:#a7b6e3;--acc:#22d3ee;--pink:#e879f9;--bad:#fb7185;--ok:#34d399;--warn:#fbbf24}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font:16px/1.6 system-ui,sans-serif;background:radial-gradient(1200px 520px at 50% -10%,#16265e,var(--bg));color:var(--txt)}
+a{color:var(--acc)}button{font:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px;border-radius:6px}
+.wrap{max-width:1120px;margin:auto;padding:0 20px 70px}
+header.top{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:16px 20px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.brand{display:flex;gap:12px;align-items:center}.brand img{height:58px}
+.btn{background:#12306e;color:var(--txt);border:1px solid #2b4c9e;border-radius:10px;padding:10px 18px;cursor:pointer;text-decoration:none;display:inline-block}
+.btn:hover{background:#1a4195}.btn.primary{background:linear-gradient(90deg,#0284c7,#c026d3);border:0;color:#fff;font-weight:650}
+.btn.ghost{background:transparent}
+.hero{text-align:center;padding:44px 10px 8px}.hero h1{font-size:clamp(28px,4.5vw,46px);line-height:1.15;margin:10px 0}
+.grad{background:linear-gradient(90deg,#38bdf8,#e879f9);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p.sub{color:var(--mut);max-width:760px;margin:12px auto}
+.badge{display:inline-block;border:1px solid var(--acc);color:var(--acc);border-radius:99px;padding:2px 12px;font-size:13px}
+.controls{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:18px 0}
+.timer{color:var(--mut);font-size:13px}
+h2{font-size:clamp(22px,3vw,30px);margin:46px 0 6px}.lead{color:var(--mut);max-width:820px}
+.pipe{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:16px 0}
+.chip{border:1px solid var(--line);background:var(--panel);color:var(--mut);border-radius:12px;padding:9px 12px;cursor:pointer;font-size:13px;max-width:200px;text-align:left}
+.chip b{display:block;color:var(--txt)}.chip.on{background:#7f1d3a;border-color:var(--bad);color:#fff}.chip.on b{color:#fff}
+.chip.done{border-color:var(--ok);color:var(--ok)}.chip.done b{color:var(--ok)}
+.progress{height:8px;background:#0a1430;border:1px solid var(--line);border-radius:99px;overflow:hidden;margin:8px 0 16px}
+.progress>i{display:block;height:100%;width:0;background:linear-gradient(90deg,#0284c7,#e879f9)}
+.theatre{background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:20px;padding:22px}
+.popup{display:grid;grid-template-columns:190px 1fr;gap:20px}@media(max-width:760px){.popup{grid-template-columns:1fr}}
+@keyframes pop{0%{transform:scale(.94) translateY(10px);opacity:0}60%{transform:scale(1.015)}100%{transform:scale(1);opacity:1}}
+.pop-anim{animation:pop .45s ease}@media(prefers-reduced-motion:reduce){.pop-anim{animation:none}.progress>i{transition:none}}
+.robot{text-align:center}.robot svg{width:160px;max-width:100%}
+.says{background:#070f2b;border:1px solid var(--line);border-radius:14px;padding:14px 16px;position:relative}
+.says:before{content:"";position:absolute;left:-9px;top:34px;border:9px solid transparent;border-right-color:var(--line);border-left:0}
+@media(max-width:760px){.says:before{display:none}}
+.says .who{color:var(--acc);font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.06em}
+.output{background:#050a1e;border:1px dashed #2b4c9e;border-radius:12px;padding:12px 16px;margin-top:10px;font-size:15px}
+.output li{margin:4px 0}.human{border-left:4px solid var(--warn);background:#1a1405;padding:10px 14px;border-radius:8px;margin-top:12px}
+.stat{display:inline-block;background:#052e22;border:1px solid var(--ok);color:var(--ok);border-radius:10px;padding:8px 14px;font-weight:650;margin-top:12px}
+.stagefoot{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-top:16px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}.card h3{margin:8px 0 6px}.card p{color:var(--mut);margin:0}
+.icon{width:42px;height:42px}.icon svg{width:100%;height:100%}
+table{width:100%;border-collapse:collapse;margin-top:14px;font-size:14.5px;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+th,td{padding:11px 13px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{background:#0d1d4d}
+tr:last-child td{border-bottom:0}.ok{color:var(--ok)}.bad{color:var(--bad)}.mut{color:var(--mut)}code{color:var(--acc)}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-top:16px}
+figure{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
+figure img{width:100%;border-radius:8px}figcaption{color:var(--mut);font-size:13.5px;margin-top:8px}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-top:16px}
+.metric{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;text-align:center}
+.metric b{font-size:28px;display:block;background:linear-gradient(90deg,#38bdf8,#e879f9);-webkit-background-clip:text;background-clip:text;color:transparent}
+.metric span{color:var(--mut);font-size:12.5px}
+.gloss{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:14px}
+.gloss div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}.gloss b{color:var(--acc)}
+.note{font-size:13px;color:var(--mut)}footer{border-top:1px solid var(--line);padding:22px;text-align:center;color:var(--mut)}
+</style></head><body>
+<header class="top"><div class="brand"><img src="/assets/AutoEvolve%20AI%20Cosmic%20Infinity%20Logo.png" alt="AutoEvolve AI logo">
+<div><b style="font-size:19px">AutoEvolve <span class="grad">AI</span>™</b><div class="mut" style="font-size:12.5px">An agent that improves itself — explained simply</div></div></div>
+<nav><a class="btn ghost" href="#reference">Reference guide</a> <a class="btn primary" href="/console">Open the live console →</a></nav></header>
+
+<main class="wrap">
+<section class="hero">
+<span class="badge">Interactive demo · about 2 minutes · simulated story</span>
+<h1>Watch an AI agent <span class="grad">catch its own mistake</span>,<br>fix its own process, and remember the lesson.</h1>
+<p class="sub">No technical knowledge needed. Press play and follow along — or use <b>Next</b> whenever you want to go at your own pace. Every step shows exactly what the agent said and produced.</p>
+<div class="controls">
+<button class="btn primary" id="playBtn">▶ Play the guided tour</button>
+<button class="btn" id="prevBtn">← Previous step</button>
+<button class="btn" id="nextBtn">Next step →</button>
+<button class="btn ghost" id="replayBtn">↺ Replay</button>
+</div>
+<div class="timer" id="timer" aria-live="polite">Step 1 of 8 · Auto-play is off — press Play, or step through yourself.</div>
+</section>
+
+<h2>The agent’s journey, step by step</h2>
+<p class="lead">One real-world-style mistake, handled end-to-end by the agent itself. Click any step to jump there.</p>
+<div class="pipe" id="pipe" role="tablist" aria-label="Agent pipeline stages"></div>
+<div class="progress" aria-hidden="true"><i id="bar"></i></div>
+
+<section class="theatre" aria-live="polite">
+<div class="popup" id="popup">
+<div class="robot">
+<svg viewBox="0 0 200 190" role="img" aria-label="Friendly robot agent">
+<rect x="45" y="45" width="110" height="85" rx="22" fill="#0e2a63" stroke="#38bdf8" stroke-width="3"/>
+<rect x="62" y="66" width="28" height="20" rx="9" fill="#22d3ee"/><rect x="110" y="66" width="28" height="20" rx="9" fill="#22d3ee"/>
+<path d="M78 108 Q100 122 122 108" stroke="#e879f9" stroke-width="4" fill="none" stroke-linecap="round"/>
+<line x1="100" y1="45" x2="100" y2="24" stroke="#38bdf8" stroke-width="4"/><circle cx="100" cy="18" r="8" fill="#e879f9"/>
+<rect x="28" y="78" width="17" height="38" rx="8" fill="#12306e" stroke="#38bdf8" stroke-width="3"/>
+<rect x="155" y="78" width="17" height="38" rx="8" fill="#12306e" stroke="#38bdf8" stroke-width="3"/>
+<path d="M70 130 L58 158 M130 130 L142 158" stroke="#38bdf8" stroke-width="6" stroke-linecap="round"/>
+<path d="M100 140 a18 18 0 1 1 -12 16" stroke="#34d399" stroke-width="4" fill="none" stroke-linecap="round"/>
+</svg>
+<div class="mut" style="font-size:13px">“Auto” — our agent</div>
+<div id="stageIcon" style="margin-top:10px"></div>
+</div>
+<div>
+<div class="badge" id="popKicker">Stage 1 of 8</div>
+<h3 id="popTitle" style="margin:10px 0 4px;font-size:24px"></h3>
+<div class="says"><div class="who" id="popWho">Auto says</div><div id="popSays"></div></div>
+<div class="output"><b id="popOutTitle"></b><ul id="popOut" style="margin:6px 0 0;padding-left:20px"></ul></div>
+<div class="human" id="popHuman"></div>
+<div><span class="stat" id="popStat"></span></div>
+</div>
+</div>
+<div class="stagefoot"><span class="timer" id="stepTimer"></span>
+<span><button class="btn" id="prevBtn2">← Back</button> <button class="btn primary" id="nextBtn2">Next step →</button></span></div>
+</section>
+
+<h2>What this agent can do</h2>
+<p class="lead">Seven abilities, in plain words:</p>
+<div class="cards" id="caps"></div>
+
+<h2>The value, in numbers</h2>
+<p class="lead">Targets from the product plan for a first pilot — plus what happened in this simulated story. Treat pilot targets as goals to measure, not guarantees.</p>
+<div class="metrics">
+<div class="metric"><b>≥95%</b><span>of mistakes automatically reviewed</span></div>
+<div class="metric"><b>&lt;10 min</b><span>from mistake to finished review (typical)</span></div>
+<div class="metric"><b>−25%</b><span>repeat mistakes after a fix (pilot goal)</span></div>
+<div class="metric"><b>≤1%</b><span>fixes allowed to cause a new problem</span></div>
+<div class="metric"><b>−30%</b><span>human review time per fix</span></div>
+<div class="metric"><b>50% → 100%</b><span>in our story: test pass rate, before → after the fix</span></div>
+</div>
+<p class="note">Why it matters: fewer repeats = less rework, faster fixes, and engineers spend time only on high-risk decisions instead of investigating every defect.</p>
+
+<h2 id="reference">Reference guide — the whole system on one page</h2>
+<p class="lead">Keep this section as your understanding document. Everything the tour showed, in table form.</p>
+
+<h3>Traditional agents vs. self-improving agents</h3>
+<table><tr><th></th><th>Traditional way</th><th>AutoEvolve AI way</th></tr>
+<tr><td><b>Who investigates a mistake?</b></td><td>An engineer, later</td><td>The agent itself, immediately</td></tr>
+<tr><td><b>Who finds the process gap?</b></td><td>An engineer, if time allows</td><td>The agent, from saved evidence</td></tr>
+<tr><td><b>Who updates instructions?</b></td><td>An engineer edits prompts</td><td>The agent proposes, tests, then applies (with human gates)</td></tr>
+<tr><td><b>Where do lessons live?</b></td><td>Tickets and docs nobody re-reads</td><td>A searchable memory the next run actually uses</td></tr>
+<tr><td><b>Can the same mistake recur?</b></td><td>Yes — nothing watches for it</td><td>Recurrence is detected and linked to the original lesson</td></tr></table>
+
+<h3>Step-by-step reference (the 8 stages)</h3>
+<table><tr><th>#</th><th>Stage</th><th>Question it answers</th><th>What it produces</th><th>Human role</th></tr>
+<tr><td>1</td><td><b>Defect detected</b></td><td>What went wrong?</td><td>A labelled incident (type, severity)</td><td>None yet</td></tr>
+<tr><td>2</td><td><b>Evidence captured</b></td><td>What exactly happened?</td><td>Saved task, expected vs. actual result, trace, versions — gaps marked “not available”, secrets removed</td><td>None yet</td></tr>
+<tr><td>3</td><td><b>Root cause analysed</b></td><td>Why did our process allow it?</td><td>Root cause + contributing factors + confidence + other possibilities</td><td>Only if evidence is weak</td></tr>
+<tr><td>4</td><td><b>Retrospective completed</b></td><td>What should change so it never happens again?</td><td>A written report: timeline, missed warning signs, process weakness</td><td>None yet</td></tr>
+<tr><td>5</td><td><b>Improvement proposed</b></td><td>What is the smallest safe process fix?</td><td>A proposal with expected benefit, risk level, test criteria, and undo plan</td><td>Sees the proposal</td></tr>
+<tr><td>6</td><td><b>Sandbox validated</b></td><td>Does the fix work — and is it safe?</td><td>Replay of the original mistake + extra tests, compared against today’s behaviour</td><td>None (isolated test area)</td></tr>
+<tr><td>7</td><td><b>Change promoted</b></td><td>May this go live?</td><td>Risk-based approval; small rollout first (canary), full rollout if healthy, instant rollback if not</td><td><b>Approves anything beyond low-risk</b></td></tr>
+<tr><td>8</td><td><b>Learning persisted</b></td><td>How do future runs benefit?</td><td>A versioned, searchable lesson with proof links — reused next time; repeats are flagged automatically</td><td>Approves sharing lessons between teams</td></tr></table>
+
+<h3>From messy incident to a trustworthy lesson</h3>
+<table><tr><th>Goes in</th><th>Comes out: one auditable learning record</th></tr>
+<tr><td>Incident + how to reproduce it<br>Execution trace &amp; agent decisions<br>Expected vs. actual result<br>Tool / data signals</td><td><b>Root cause</b> + contributing factors · <b>process weakness</b> &amp; failure pattern · <b>candidate fix</b> + risk assessment · <b>test evidence</b> + decision log — every claim linked to its evidence.</td></tr></table>
+
+<h3>How much freedom does the agent get? (risk levels)</h3>
+<table><tr><th>Level</th><th>Example change</th><th>Who approves?</th></tr>
+<tr><td><b>T0</b> · Knowledge only</td><td>Save a lesson / tag</td><td>Automatic checks</td></tr>
+<tr><td><b>T1</b> · Low risk</td><td>Small guidance tweak (our story’s fix)</td><td>Tests must pass; human can be required</td></tr>
+<tr><td><b>T2</b> · Medium risk</td><td>Change agent instructions or scoring thresholds</td><td>Named human owner</td></tr>
+<tr><td><b>T3</b> · High risk</td><td>Production code, permissions, security</td><td>Human + security review — agent never self-approves</td></tr>
+<tr><td><b>T4</b> · Never allowed</td><td>Disable safety checks or approvals</td><td>Blocked and logged, always</td></tr></table>
+
+<div class="figs">
+<figure><img src="/assets/Self_Improvement_Lifecycle.png" alt="Diagram of the 8-stage self-improvement lifecycle"><figcaption><b>The lifecycle.</b> Eight stages from “defect detected” to “learning persisted”. If a test fails, the loop reopens the review; if a fix is rejected, it is revised and retested — it never silently gives up.</figcaption></figure>
+<figure><img src="/assets/Retrospective_Artifact_Map.png" alt="Diagram showing incident inputs becoming a retrospective knowledge record"><figcaption><b>Inputs → one trustworthy record.</b> Incident, trace, expected-vs-actual and tool signals go in; root cause, process weakness, candidate fix with risk, and test evidence + decision log come out.</figcaption></figure>
+<figure><img src="/assets/Self_Improvement_Workflow_Animation.gif" alt="Animated walkthrough of the self-improvement workflow"><figcaption><b>The workflow in motion.</b> The same loop you just toured above, animated stage by stage.</figcaption></figure>
+</div>
+
+<h2>Words we used, in plain English</h2>
+<div class="gloss">
+<div><b>Defect</b> — anything that went wrong: a wrong answer, a failed check, a near-miss caught in time.</div>
+<div><b>Evidence</b> — the saved facts: the task, what was expected, what happened, and the agent’s steps.</div>
+<div><b>Root cause</b> — why the *process* allowed the mistake (not just the visible symptom).</div>
+<div><b>Retrospective</b> — a structured review after a mistake: what happened, why, what changes.</div>
+<div><b>Sandbox</b> — a safe practice area where the fix is tested before anyone uses it for real.</div>
+<div><b>Canary</b> — releasing the fix to a small slice first, watching it, then widening.</div>
+<div><b>Rollback</b> — instantly undoing a change and returning to the last known-good version.</div>
+<div><b>Learning record</b> — a saved, tested, dated lesson future runs can look up and reuse.</div>
+</div>
+
+<p class="note" style="margin-top:22px">This page is a simulated demonstration using the Appendix-A example from the product requirements. Numbers labelled “pilot goal/target” are planned targets to measure in a pilot, not measured results. The <a href="/console">live console</a> lets you run the same loop yourself.</p>
+</section>
+</main>
+<footer>AutoEvolve AI™ · Autonomous Agent Self-Improvement · <a href="/console">Open the live console</a></footer>
+
+<script>
+const ICONS=[
+'<svg viewBox="0 0 48 48"><path d="M24 4 44 42H4Z" fill="none" stroke="#fb7185" stroke-width="3"/><line x1="24" y1="18" x2="24" y2="30" stroke="#fb7185" stroke-width="4"/><circle cx="24" cy="36" r="2.4" fill="#fb7185"/></svg>',
+'<svg viewBox="0 0 48 48"><rect x="7" y="10" width="34" height="28" rx="4" fill="none" stroke="#22d3ee" stroke-width="3"/><circle cx="17" cy="20" r="3" fill="#22d3ee"/><path d="M12 34c4-6 8-6 12 0M24 34c4-6 8-6 12 0" stroke="#22d3ee" stroke-width="3" fill="none"/></svg>',
+'<svg viewBox="0 0 48 48"><circle cx="20" cy="20" r="11" fill="none" stroke="#e879f9" stroke-width="3"/><line x1="28" y1="28" x2="42" y2="42" stroke="#e879f9" stroke-width="4" stroke-linecap="round"/></svg>',
+'<svg viewBox="0 0 48 48"><rect x="10" y="6" width="28" height="36" rx="3" fill="none" stroke="#fbbf24" stroke-width="3"/><path d="M16 15h16M16 22h16M16 29h10" stroke="#fbbf24" stroke-width="3"/></svg>',
+'<svg viewBox="0 0 48 48"><path d="M24 6a13 13 0 0 1 8 23c-1.5 1-2 2-2 4H18c0-2-.5-3-2-4A13 13 0 0 1 24 6Z" fill="none" stroke="#34d399" stroke-width="3"/><path d="M18 38h12M20 43h8" stroke="#34d399" stroke-width="3"/></svg>',
+'<svg viewBox="0 0 48 48"><path d="M20 8h8v14l9 14a4 4 0 0 1-3 6H14a4 4 0 0 1-3-6l9-14Z" fill="none" stroke="#38bdf8" stroke-width="3"/><path d="M15 28h18" stroke="#38bdf8" stroke-width="3"/></svg>',
+'<svg viewBox="0 0 48 48"><path d="M10 26l9 9L38 14" fill="none" stroke="#34d399" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+'<svg viewBox="0 0 48 48"><ellipse cx="24" cy="14" rx="15" ry="7" fill="none" stroke="#e879f9" stroke-width="3"/><path d="M9 14v20c0 4 7 7 15 7s15-3 15-7V14M9 24c0 4 7 7 15 7s15-3 15-7" fill="none" stroke="#e879f9" stroke-width="3"/></svg>'];
+const STEPS=[
+{k:"Defect detected",t:"Something went wrong",who:"Auto · monitoring",
+ says:"“I produced a deployment-readiness report — but it’s missing two required sections: rollback and owners. A checker should have caught this. I’m raising an incident on myself.”",
+ outT:"Incident created",out:["Report asked for: summary · risks · rollback · owners","Report actually contained: summary · risks only","Severity: high — an incomplete report reached a reviewer"],
+ human:"<b>Human role:</b> none yet. The agent flags its own mistake automatically — no engineer needs to notice it.",
+ stat:"Coverage goal: ≥95% of qualifying mistakes auto-reviewed"},
+{k:"Evidence captured",t:"I saved everything before judging anything",who:"Auto · evidence keeper",
+ says:"“Before forming opinions, I’m sealing the evidence: the task, what was expected vs. what happened, my step-by-step trace, tool results, and the exact checker version used. Anything missing is labelled ‘not available’ — nothing is invented, and secrets are removed.”",
+ outT:"Evidence bundle sealed",out:["Task goal, expected result, actual result — saved","Execution trace + checker version (v3) — saved","Gaps clearly marked · secrets redacted"],
+ human:"<b>Human role:</b> none. Evidence-first is a rule: no unsupported conclusions later.",
+ stat:"Every claim later must point back to this bundle"},
+{k:"Root cause analysed",t:"Found it: the checker looked at headings, not content",who:"Auto · investigator",
+ says:"“The checker verified that sections *existed* by counting headings — it never compared the report against the actual requirements. The requirements were never mapped to evidence, so ‘missing’ looked like ‘present’.”",
+ outT:"Root-cause finding",out:["Root cause: verification checked format, not required content coverage","Contributing factor: completion signal = section count","Confidence: high · one alternative kept on record"],
+ human:"<b>Human role:</b> only if evidence were weak. Here it was strong, so review continues automatically.",
+ stat:"Blame lands on the *process*, not a person"},
+{k:"Retrospective completed",t:"Writing up what we’ll change",who:"Auto · retrospective",
+ says:"“Timeline’s clear: the warning sign (unmapped requirements) existed at the start and was missed at the end. A patch to this one report wouldn’t stop the next one — so I’m recording the *process weakness*: verification has no requirement-to-evidence check.”",
+ outT:"Retrospective report",out:["What happened · what was expected · impact","Missed detection: ‘done’ was signalled by heading count","Preventive action: a process change (next step)"],
+ human:"<b>Human role:</b> none. The report is saved and auditable either way.",
+ stat:"This report becomes permanent, searchable history"},
+{k:"Improvement proposed",t:"The smallest fix that prevents the whole class",who:"Auto · improvement architect",
+ says:"“My proposal: before ‘done’ can be signalled, every requirement must map to a report section *and* its evidence. Unmapped requirements get flagged automatically. Small change, aimed at the process — not a patch to this one report. Risk level: low (T1).”",
+ outT:"Proposal",out:["Change: requirement-to-evidence coverage matrix","Expected benefit: incomplete reports caught before delivery","Undo plan: revert to previous version in one action"],
+ human:"<b>Human role:</b> sees the proposal and its risk level. Approval rules come at promotion.",
+ stat:"Success is defined *before* testing: replay + safety + no quality drop"},
+{k:"Sandbox validated",t:"Tested safely before anyone trusts it",who:"Auto · tester (in sandbox)",
+ says:"“In an isolated sandbox I replayed the original mistake plus extra cases — including a devious one with an unmapped requirement. Old behaviour: 50% pass. New behaviour: 100%. No safety issues, cost unchanged.”",
+ outT:"Sandbox results",out:["Original failing report: now correctly flagged","4-case replay suite: 50% → 100% pass","Adversarial case caught · regression suite green"],
+ human:"<b>Human role:</b> none inside the sandbox — that’s the point of practising safely.",
+ stat:"If tests had failed: revise & retest, or reopen the review — never force it live"},
+{k:"Change promoted",t:"Rolled out gradually, with a human gate",who:"Auto · rollout + human approver",
+ says:"“Because this is low-risk, tests passing plus approval unlocks promotion. I’ll release it to 10% of runs first (a ‘canary’), watch quality, then widen to 100%. If anything regresses, it rolls back automatically and my retrospective reopens.”",
+ outT:"Promotion decision",out:["Gate passed: sandbox ✓ · risk T1 ✓ · approver recorded","Canary 10% → healthy → 100%","Rollback path tested and ready"],
+ human:"<b>Human role:</b> approves beyond low-risk changes — and can be required for *every* change. High-risk (T3) always needs human + security review; tampering with safeguards (T4) is blocked outright.",
+ stat:"No unapproved, untested change reaches production"},
+{k:"Learning persisted",t:"Lesson saved — future runs start smarter",who:"Auto · memory",
+ says:"“Lesson stored and searchable: ‘For requirement-heavy deliverables, verify content coverage and evidence mapping — not just structure.’ Next time a similar task arrives, I’ll retrieve this lesson during planning *and* checking. If the same pattern ever slips through, recurrence is detected and linked back to this record.”",
+ outT:"Learning record",out:["Pattern, fix, evidence links, version, review date — saved","Retrievable by future similar tasks, with provenance","Recurrence watching: ON"],
+ human:"<b>Human role:</b> approves sharing lessons across teams/tenants — imported lessons stay quarantined until a human approves them.",
+ stat:"One mistake → permanently fewer repeats"}];
+const CAPS=[
+["Retrospectives, automatically","Every qualifying mistake triggers a structured review — nobody has to remember to file it."],
+["Finds the real cause","Classifies whether the failure came from reasoning, planning, coordination, tools, checking, memory, or process design."],
+["Fixes the process","Improves instructions, step order, checks and decision rules — not just the single wrong output."],
+["Stops repeats","Turns each failure pattern into a reusable guardrail and watches for its return."],
+["Tests before trusting","Every proposed change must prove itself in a sandbox against the original mistake and a test suite."],
+["Remembers, institutionally","Validated lessons are versioned and retrievable, so the *next* agent starts from this one’s experience."],
+["Humans where it matters","People approve high-risk and ambiguous changes — not every routine fix."]];
+document.getElementById('caps').innerHTML=CAPS.map((c,i)=>`<div class="card"><div class="icon">${ICONS[i%8]}</div><h3>${c[0]}</h3><p>${c[1]}</p></div>`).join('');
+const DUR=13000; let i=0, playing=false, timer=null, barTimer=null, started=0, elapsedBefore=0;
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const pipe=document.getElementById('pipe');
+STEPS.forEach((s,n)=>{const b=document.createElement('button');b.className='chip';b.setAttribute('role','tab');
+ b.innerHTML=`<b>${n+1}. ${s.k}</b><span class="mut">${s.t}</span>`;b.onclick=()=>{go(n);pause("Paused — you’re in control. Press Play to resume the tour.")};pipe.appendChild(b)});
+function typeText(el,text){el.textContent='';let n=0;const step=reduced?text.length:3;
+ const t=setInterval(()=>{n+=step;el.textContent=text.slice(0,n);if(n>=text.length)clearInterval(t)},12)}
+function go(n){i=Math.max(0,Math.min(STEPS.length-1,n));const s=STEPS[i];
+ document.querySelectorAll('.chip').forEach((c,j)=>{c.className='chip'+(j===i?' on':j<i?' done':'');c.setAttribute('aria-selected',j===i)});
+ const pop=document.getElementById('popup');pop.classList.remove('pop-anim');void pop.offsetWidth;pop.classList.add('pop-anim');
+ document.getElementById('popKicker').textContent=`Stage ${i+1} of 8 · ${s.k}`;
+ document.getElementById('popTitle').textContent=s.t;
+ document.getElementById('popWho').textContent=s.who;
+ typeText(document.getElementById('popSays'),s.says);
+ document.getElementById('popOutTitle').textContent=s.outT;
+ document.getElementById('popOut').innerHTML=s.out.map(x=>`<li>${x.replace(/\*(.*?)\*/g,'<b>$1</b>')}</li>`).join('');
+ document.getElementById('popHuman').innerHTML=s.human;
+ document.getElementById('popStat').textContent="✓ "+s.stat;
+ document.getElementById('stageIcon').innerHTML=`<div class="icon" style="margin:auto;width:54px;height:54px">${ICONS[i]}</div>`;
+ document.getElementById('nextBtn2').textContent=i===STEPS.length-1?'↺ Replay tour':'Next step →';
+ document.getElementById('timer').textContent=`Step ${i+1} of 8 — ${s.k}`;
+ document.getElementById('bar').style.width=((i)/STEPS.length*100)+'%';
+ tickBar()}
+function tickBar(){clearInterval(barTimer);const bar=document.getElementById('bar');const t0=Date.now();
+ barTimer=setInterval(()=>{const p=playing?Math.min(100,(Date.now()-t0)/DUR*100):parseFloat(bar.style.width)||0;
+  bar.style.width=(i/STEPS.length*100)+(p/STEPS.length)+'%';
+  document.getElementById('stepTimer').textContent=playing?`Auto-playing · next step in ${Math.max(0,Math.ceil((DUR-(Date.now()-t0))/1000))}s`:'Manual mode — use Next whenever you’re ready.'},250)}
+function pause(msg){playing=false;clearInterval(timer);clearInterval(barTimer);
+ document.getElementById('playBtn').textContent='▶ Play the guided tour';if(msg)document.getElementById('timer').textContent=msg}
+function play(){if(i>=STEPS.length-1)go(0);playing=true;document.getElementById('playBtn').textContent='⏸ Pause tour';tickBar();
+ clearInterval(timer);timer=setInterval(()=>{if(i>=STEPS.length-1){pause('Tour complete — replay it, jump to any stage above, or read the reference guide below.')}else go(i+1)},DUR)}
+document.getElementById('playBtn').onclick=()=>playing?pause('Paused — press Play to resume.'):play();
+const stepBy=d=>{pause();go(i+d)};
+document.getElementById('nextBtn').onclick=()=>stepBy(1);document.getElementById('prevBtn').onclick=()=>stepBy(-1);
+document.getElementById('prevBtn2').onclick=()=>stepBy(-1);
+document.getElementById('nextBtn2').onclick=()=>{if(i>=STEPS.length-1){go(0);play()}else stepBy(1)};
+document.getElementById('replayBtn').onclick=()=>{go(0);play()};
+document.getElementById('popup').addEventListener('mouseenter',()=>{if(playing)pause('Paused while you read — press Play to resume.')});
+go(0);
+if(!reduced){setTimeout(()=>{if(!playing)play()},1500)}
+else{document.getElementById('timer').textContent='Step 1 of 8 — motion is reduced on your device, so the tour waits for you. Use Next.'}
+</script></body></html>
