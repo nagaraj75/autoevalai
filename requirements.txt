@@ -1,0 +1,2 @@
+# Stdlib only — no third-party dependencies. Presence of this file is the
+# signal for Vercel's Python builder to treat api/*.py as functions.

@@ -119,12 +119,13 @@ deterministic analyzer automatically.
 
 ## Vercel deployment
 
-The app is Vercel-ready: `pyproject.toml` sets the Python entrypoint to
-`app:app` — a WSGI adapter in `app.py` driving the same stdlib handler, so one
-function serves `/`, `/console`, `/assets/*` and `/api/*` (no `api/*.py`, no
-rewrites — a bare `handler = BaseHTTPRequestHandler` is ignored by Vercel's
-Python runtime and its source gets served as a static download). On Vercel
-the SQLite DB defaults to `/tmp/autoevolve.db`.
+The app is Vercel-ready: `api/index.py` is a file-based Python function
+exporting both a WSGI `app` (adapter in `app.py` driving the same stdlib
+handler) and `handler`, `vercel.json` declares it under `functions` and
+rewrites every route to `/api/index.py/<path>`, and an empty (stdlib-only)
+`requirements.txt` triggers Vercel's Python builder. One function serves
+`/`, `/console`, `/assets/*` and `/api/*`. On Vercel the SQLite DB defaults
+to `/tmp/autoevolve.db`.
 
 1. Push this folder to a Git repo (**`.env` is gitignored and `.vercelignore`d — it never deploys**).
 2. In Vercel: *Add New → Project* → import the repo (framework preset: *Other*; no build command needed).
