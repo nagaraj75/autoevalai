@@ -645,10 +645,17 @@ class H(BaseHTTPRequestHandler):
         self._raw = self.rfile.read(n) if n else b""
         return json.loads(self._raw or b"{}") if n else {}
     def _norm(self):
-        # Vercel catch-all rewrite may arrive as /api/index.py/<rest>
+        # Vercel rewrite destination is the exact function route
+        # /api/index.py?__path=<original> (a /api/index.py/<rest> destination
+        # 404s at the router); recover the original path from __path.
         if self.path.startswith("/api/index.py"):
             rest = self.path[len("/api/index.py"):] or "/"
             self.path = rest if rest.startswith("/") else "/" + rest
+        u = urlparse(self.path); q = parse_qs(u.query)
+        if "__path" in q:
+            from urllib.parse import urlencode
+            keep = {k: v[0] for k, v in q.items() if k != "__path"}
+            self.path = "/" + q["__path"][0].lstrip("/") + (("?" + urlencode(keep)) if keep else "")
     def do_GET(self):
         self._norm()
         u = urlparse(self.path); c = conn()

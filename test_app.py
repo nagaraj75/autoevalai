@@ -192,5 +192,11 @@ class Wsgi(unittest.TestCase):
         self.assertTrue(status.startswith("200")); self.assertIn(b"catch its own mistake", body)
         status, body = call("POST", "/api/seed", b"{}")
         self.assertTrue(status.startswith("200")); self.assertTrue(json.loads(body)["retrospective_id"])
+        # Vercel rewrite shape: exact function route + original path in ?__path=
+        seen = {}
+        env = {"REQUEST_METHOD": "GET", "PATH_INFO": "/api/index.py", "QUERY_STRING": "__path=api/health",
+               "SERVER_PROTOCOL": "HTTP/1.1", "CONTENT_LENGTH": "0", "wsgi.input": _io.BytesIO(b"")}
+        out = b"".join(A.app(env, lambda s, h: seen.update(status=s)))
+        self.assertTrue(seen["status"].startswith("200")); self.assertTrue(json.loads(out)["ok"])
 
 if __name__ == "__main__": unittest.main()

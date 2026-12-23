@@ -3,5 +3,5 @@
   "functions": {
     "api/**/*.py": { "excludeFiles": "{test_app.py,README.md}" }
   },
-  "rewrites": [{ "source": "/(.*)", "destination": "/api/index.py/$1" }]
+  "rewrites": [{ "source": "/(.*)", "destination": "/api/index.py?__path=$1" }]
 }
