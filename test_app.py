@@ -173,4 +173,24 @@ class Phase4(unittest.TestCase):
         self.c.execute("UPDATE settings SET v='0' WHERE k='require_human_all'"); self.c.commit()
         A.promote(self.c, rid)  # now unattended T1 allowed
 
+class Wsgi(unittest.TestCase):
+    def test_wsgi_entrypoint_serves_pages_and_api(self):
+        # Regression: Vercel serves api/index.py *source* when no WSGI `app` exists.
+        import io as _io
+        A.DB_PATH = os.path.join(tempfile.mkdtemp(), "w.db")
+        def call(method, path, body=b""):
+            seen = {}
+            env = {"REQUEST_METHOD": method, "PATH_INFO": path, "QUERY_STRING": "",
+                   "SERVER_PROTOCOL": "HTTP/1.1", "CONTENT_LENGTH": str(len(body)),
+                   "wsgi.input": _io.BytesIO(body),
+                   **({"CONTENT_TYPE": "application/json"} if body else {})}
+            out = b"".join(A.app(env, lambda s, h: seen.update(status=s, headers=h)))
+            return seen["status"], out
+        status, body = call("GET", "/api/health")
+        self.assertTrue(status.startswith("200")); self.assertTrue(json.loads(body)["ok"])
+        status, body = call("GET", "/")
+        self.assertTrue(status.startswith("200")); self.assertIn(b"catch its own mistake", body)
+        status, body = call("POST", "/api/seed", b"{}")
+        self.assertTrue(status.startswith("200")); self.assertTrue(json.loads(body)["retrospective_id"])
+
 if __name__ == "__main__": unittest.main()

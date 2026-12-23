@@ -2,7 +2,8 @@
 
 Stdlib-only: http.server + sqlite3. Run: python3 app.py  -> http://localhost:8000
 """
-import json, os, re, sqlite3, uuid, urllib.request, urllib.error
+import io, json, os, re, sqlite3, uuid, urllib.request, urllib.error
+from http.client import HTTPMessage
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs, unquote
 
@@ -730,6 +731,42 @@ class H(BaseHTTPRequestHandler):
         except KeyError: self._json({"error": "not found"}, 404)
         except Exception as e: self._json({"error": str(e)}, 400)
         finally: c.close()
+
+# ---- WSGI adapter (Vercel Python entrypoint: `app`) ------------------------
+# Vercel's Python runtime loads a WSGI `app`/`application`; a bare
+# BaseHTTPRequestHandler `handler` is ignored and the .py file gets served as
+# a static download. This drives the existing H handler over in-memory
+# streams and parses its raw HTTP response back into WSGI.
+def application(environ, start_response):
+    c = conn(); init_db(c); c.close()  # idempotent; covers fresh /tmp instances
+    body = environ["wsgi.input"].read(int(environ.get("CONTENT_LENGTH") or 0))
+    h = H.__new__(H)
+    path = environ.get("PATH_INFO") or "/"
+    if path.startswith("/api/index.py"):  # legacy rewrite prefix, if it ever recurs
+        path = path[len("/api/index.py"):] or "/"
+    qs = environ.get("QUERY_STRING", "")
+    h.path = path + (("?" + qs) if qs else "")
+    h.command = environ.get("REQUEST_METHOD", "GET")
+    h.request_version = environ.get("SERVER_PROTOCOL") or "HTTP/1.1"
+    h.headers = HTTPMessage()
+    for k, v in environ.items():
+        if k.startswith("HTTP_"):
+            h.headers[k[5:].replace("_", "-")] = v
+    if environ.get("CONTENT_TYPE"):
+        h.headers["Content-Type"] = environ["CONTENT_TYPE"]
+    if body or environ.get("CONTENT_LENGTH"):
+        h.headers["Content-Length"] = str(len(body))
+    h.rfile, h.wfile, h.close_connection = io.BytesIO(body), io.BytesIO(), True
+    h.requestline, h.client_address = f"{h.command} {h.path} {h.request_version}", ("127.0.0.1", 0)
+    (h.do_POST if h.command == "POST" else h.do_GET)()
+    head, _, resp = h.wfile.getvalue().partition(b"\r\n\r\n")
+    lines = head.decode("iso-8859-1").split("\r\n")
+    status = lines[0].split(" ", 1)[1] if " " in lines[0] else "200 OK"
+    hdrs = [tuple(x.split(": ", 1)) for x in lines[1:] if ": " in x]
+    start_response(status, hdrs)
+    return [resp]
+
+app = application
 
 if __name__ == "__main__":
     init_db(conn())

@@ -1,0 +1,11 @@
+[project]
+name = "autoevolve-ai"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = []
+
+# Vercel Python entrypoint: app.py:app (WSGI adapter at bottom of app.py).
+# No api/*.py functions and no vercel.json rewrites: the entrypoint app
+# handles every route (/, /console, /assets/*, /api/*) via app.H.
+[tool.vercel]
+entrypoint = "app:app"
